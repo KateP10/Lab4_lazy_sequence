@@ -125,6 +125,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="tests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="array_sequence.h" />
@@ -138,8 +139,10 @@
     <ClInclude Include="linked_list.h" />
     <ClInclude Include="ListSequence.h" />
     <ClInclude Include="option.h" />
+    <ClInclude Include="RLEEncoder.h" />
     <ClInclude Include="Sequence.h" />
     <ClInclude Include="Stream.h" />
+    <ClInclude Include="tests.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -7,6 +7,7 @@
 #include "Option.h"
 #include <functional> //std::function
 #include <memory> //std::shared_ptr и std::make_shared
+#include <sstream> 
 
 namespace lab2 {
 
@@ -49,6 +50,9 @@ namespace lab2 {
         LazySequence<T> Append(const T& item) const { //добавляет один элемент в конец
             auto one = std::make_shared<VectorGenerator<T>>(std::vector<T>{item});
             return LazySequence<T>(std::make_shared<ConcatGenerator<T>>(generator, one));
+        }
+        LazySequence<T> Prepend(const T& item) const {
+            return InsertAt(item, 0);
         }
         LazySequence<T> Concat(const LazySequence<T>& other) const { //конкатенация двух последовательностей
             return LazySequence<T>(std::make_shared<ConcatGenerator<T>>(generator, other.generator));

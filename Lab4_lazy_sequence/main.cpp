@@ -1,31 +1,27 @@
 ﻿#include <iostream>
-#include <functional>
 #include <limits>
 #include <vector>
 #include <sstream>
 #include "Sequence.h"
-#include "linked_list.h"        
-#include "LazySequence.h"    
-#include "Stream.h"           
+#include "linked_list.h"
+#include "LazySequence.h"
+#include "Stream.h"
+#include "RLEEncoder.h"
 
 using namespace lab2;
 
-//вспомогательные функции ввода
-void clearInput() {                     // очистка потока после ошибки
+// ---------- вспомогательные функции ввода ----------
+void clearInput() {
     std::cin.clear();
-    //std::numeric_limits — предоставляет информацию о свойствах числовых типов (например, минимальное/максимальное значение, точность и т.д.)
-    //std::streamsize — тип, определенный в стандартной библиотеке, который используется для хранения размеров данных в потоках ввода‑вывода
-    //::max() — статический метод класса std::numeric_limits, который возвращает максимально допустимое значение для указанного типа
-    //все выражение целиком дает огромное число
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //очищает буфер ввода до конца текущей строки
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
-size_t readSizeT(const std::string& prompt) { //безопасный способ считать с консоли неотрицательное целое число
+size_t readSizeT(const std::string& prompt) {
     size_t value;
     while (true) {
         std::cout << prompt;
         if (std::cin >> value) {
-            clearInput(); //очищает оставшиеся символы до конца строки, чтобы они не повлияли на следующий ввод
+            clearInput();
             return value;
         }
         else {
@@ -42,7 +38,7 @@ std::string readString(const std::string& prompt) {
     return s;
 }
 
-//вывод первых N элементов генератора
+// ---------- показать первые N элементов генератора ----------
 template <typename T>
 void showFirstN(Generator<T> gen, size_t n) {
     std::cout << "First " << n << " elements: ";
@@ -52,8 +48,7 @@ void showFirstN(Generator<T> gen, size_t n) {
     std::cout << "\n";
 }
 
-//обычные функции
-//функция naturalFunc возвращает int, а ее сигнатура int naturalFunc(size_t i)
+// ---------- обычные функции и функторы (без лямбд) ----------
 int naturalFunc(size_t i) { return static_cast<int>(i + 1); }
 int squareFunc(size_t i) { int n = static_cast<int>(i + 1); return n * n; }
 
@@ -72,28 +67,12 @@ public:
 int add(int a, int b) { return a + b; }
 int doubleVal(int x) { return x * 2; }
 
-//RLE-кодер
-class RLEEncoder {
-public:
-    RLEEncoder(Generator<char> src, size_t bufferSize = 16) : src_(src), bufferSize_(bufferSize) {}
-
-    Generator<std::string> Encode() {
-        auto gen = std::make_shared<RLEGenerator>(src_, bufferSize_);
-        return Generator<std::string>(LazySequence<std::string>(gen));
-    }
-
-private:
-    Generator<char> src_;
-    size_t bufferSize_;
-};
-
-//демонстрация RLE
+// ---------- демонстрация RLE ----------
 void runRLEDemo() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::string input = readString("Enter a string to encode: ");
     size_t bufSize = readSizeT("Buffer size: ");
 
-    //создаем конечную последовательность символов
     MutableArraySequence<char> charSeq;
     for (char c : input) charSeq.Append(c);
     LazySequence<char> lazyChars(std::make_shared<SequenceGenerator<char>>(&charSeq));
@@ -109,26 +88,26 @@ void runRLEDemo() {
     std::cout << "\n";
 }
 
-//чередование трух генераторов (InterleaveGenerator)
+// ---------- чередование трёх генераторов ----------
 template <typename T>
 Generator<T> interleave(Generator<T> a, Generator<T> b, Generator<T> c) {
     auto gen = std::make_shared<InterleaveGenerator<T>>(a, b, c);
     return Generator<T>(LazySequence<T>(gen));
 }
 
-// ==================== Главное меню ====================
+// ---------- главное меню ----------
 int main() {
-    //генераторы бесконечных последовательностей
+    // генераторы бесконечных последовательностей
     auto naturals = Generator<int>(LazySequence<int>::fromFunc(naturalFunc));
     auto squares = Generator<int>(LazySequence<int>::fromFunc(squareFunc));
     auto fibonacci = Generator<int>(LazySequence<int>::fromFunc(FibonacciFunc()));
 
-    //конечные последовательности через SequenceGenerator
+    // конечные последовательности
     MutableArraySequence<int> fin1, fin2;
     for (int v : {1, 2, 3}) fin1.Append(v);
     for (int v : {4, 5, 6}) fin2.Append(v);
-    auto lfin1 = LazySequence<int>(std::make_shared<SequenceGenerator<int>>(&fin1));
-    auto lfin2 = LazySequence<int>(std::make_shared<SequenceGenerator<int>>(&fin2));
+    LazySequence<int> lfin1(std::make_shared<SequenceGenerator<int>>(&fin1));
+    LazySequence<int> lfin2(std::make_shared<SequenceGenerator<int>>(&fin2));
     Generator<int> genFin1(lfin1), genFin2(lfin2);
 
     while (true) {
@@ -142,7 +121,7 @@ int main() {
         std::cout << "7. Insert 99 at position 2 into squares\n";
         std::cout << "8. Remove element at index 3 from Fibonacci\n";
         std::cout << "9. RLE Encoding Demo\n";
-        std::cout << "10. Interleave naturals, squares, Fibonacci (a0,b0,c0,a1...)\n";
+        std::cout << "10. Interleave naturals, squares, Fibonacci\n";
         std::cout << "0. Exit\n";
         std::cout << "Your choice: ";
 
